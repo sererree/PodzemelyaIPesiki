@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PodzemelyaIPesiki.Client.Views.ConnectView">
+    <ScrollView>
+        <Border Style="{StaticResource Card}" MaximumWidthRequest="420" Margin="16" VerticalOptions="Center">
+            <VerticalStackLayout Spacing="8" Padding="8">
+                <Label Text="Подземелья и пёсики" Style="{StaticResource Title}" />
+                <Label Text="Адрес сервера" />
+                <Entry Text="{Binding Host}" />
+                <Label Text="Порт" />
+                <Entry Text="{Binding Port}" Keyboard="Numeric" />
+                <Label Text="Никнейм" />
+                <Entry Text="{Binding Nickname}" MaxLength="20" />
+                <Label Text="Почта" />
+                <Entry Text="{Binding Email}" Keyboard="Email" MaxLength="60" />
+                <Button Text="Подключиться" Command="{Binding ConnectCommand}" Margin="0,10,0,0" />
+            </VerticalStackLayout>
+        </Border>
+    </ScrollView>
+</ContentView>

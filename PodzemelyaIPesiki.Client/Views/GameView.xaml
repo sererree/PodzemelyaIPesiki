@@ -1,0 +1,199 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PodzemelyaIPesiki.Client.Views.GameView"
+             x:Name="Root">
+    <Grid x:Name="RootGrid" ColumnDefinitions="200,*,200" ColumnSpacing="8" RowSpacing="8" Padding="8">
+
+        <!-- Игроки, квесты, журнал -->
+        <ScrollView x:Name="LeftPanel">
+            <VerticalStackLayout Spacing="8">
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Players}" Spacing="6">
+                    <BindableLayout.ItemTemplate>
+                       <DataTemplate>
+                        <Border Style="{StaticResource Card}" Padding="6">
+                            <Grid ColumnDefinitions="48,*" ColumnSpacing="8">
+                                <Image Source="{Binding Image}"
+                                    HeightRequest="48"
+                                    WidthRequest="48"
+                                    Aspect="AspectFit"
+                                    InputTransparent="True" />
+
+                                <VerticalStackLayout Grid.Column="1">
+                                    <Label Text="{Binding Name}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Email}" FontSize="11" />
+                                    <Label Text="{Binding Info}" FontSize="12" />
+                                    <Label Text="▶ ходит"
+                                        IsVisible="{Binding IsCurrent}"
+                                        TextColor="{StaticResource Gold}" />
+                                </VerticalStackLayout>
+
+                                <!-- Прозрачная кнопка поверх всей карточки.
+                                     Нажатие обрабатывается обычным Clicked, без GestureRecognizer. -->
+                                <Button Grid.ColumnSpan="2"
+                                        Text=""
+                                        BackgroundColor="#01000000"
+                                        TextColor="#01000000"
+                                        BorderWidth="0"
+                                        CornerRadius="0"
+                                        Padding="0"
+                                        Margin="0"
+                                        Opacity="0.01"
+                                        HorizontalOptions="Fill"
+                                        VerticalOptions="Fill"
+                                        Clicked="OnPlayerPortraitClicked" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+                <Label Text="{Binding QuestText}" FontSize="13" />
+                <Label Text="{Binding LogText}" FontSize="12" Opacity="0.75" />
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Подземелье -->
+        <Grid x:Name="Center" Grid.Column="1" RowDefinitions="Auto,*">
+            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                <VerticalStackLayout>
+                    <Label Text="{Binding TurnText}" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource Gold}" />
+                    <Label Text="{Binding RoundText}" FontSize="12" />
+                    <Label x:Name="WalkLabel" FontSize="13" />
+                </VerticalStackLayout>
+                <Button Grid.Column="1" Text="−" Clicked="OnZoomOut" WidthRequest="44" VerticalOptions="Center" />
+                <Button Grid.Column="2" Text="+" Clicked="OnZoomIn" WidthRequest="44" VerticalOptions="Center" />
+            </Grid>
+            <ScrollView Grid.Row="1" Orientation="Both">
+                <AbsoluteLayout x:Name="BoardLayout"
+                HorizontalOptions="Center"
+                VerticalOptions="Center"
+                Scale="0.7"
+                AnchorX="0.5"
+                AnchorY="0.5" />
+            </ScrollView>
+        </Grid>
+
+        <!-- Действия -->
+        <ScrollView x:Name="RightPanel" Grid.Column="2">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="Подсказка: выбери целый путь от старта до выхода. Лапки отмечают карты, которые ты заберёшь в конце раунда." FontSize="12" TextColor="#E8D6B5" />
+                <Label Text="{Binding Hint}" />
+
+                <VerticalStackLayout IsVisible="{Binding HasDrawn}" Spacing="6">
+                    <Image Source="{Binding DrawnImage}" Rotation="{Binding DrawnAngle}" HeightRequest="140" WidthRequest="140">
+                        <Image.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnCardImageTapped" />
+                        </Image.GestureRecognizers>
+                    </Image>
+                    <Button Text="Повернуть ↻" Command="{Binding RotateCommand}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding CanAct}" Spacing="6">
+                    <Button Text="Исследовать" Command="{Binding DrawCommand}" IsEnabled="{Binding CanDraw}" />
+                    <Button Text="Выйти из подземелья" Command="{Binding StartRouteCommand}" />
+                    <Button Text="Способность пёсика" Command="{Binding AbilityCommand}" IsVisible="{Binding CanUseAbility}" />
+                    <Button Text="Лечь спать" Command="{Binding SleepCommand}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding IsRoute}" Spacing="6">
+                    <Label Text="Действие в последней комнате:" />
+                    <Label Text="{Binding Status}" TextColor="#2F6F3E" LineBreakMode="WordWrap" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Options}" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Button Text="{Binding Label}" BackgroundColor="#C9A57A" LineBreakMode="WordWrap"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.ChooseOptionCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Button Text="Шаг назад" Command="{Binding UndoCommand}" />
+                    <Label Text="Выберите выход: нажатие завершит поход независимо от выбранного действия." />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding ExitSides}" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Button Text="{Binding Label}" BackgroundColor="#8BC46A"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.ExitCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Button Text="Отмена" Command="{Binding CancelCommand}" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout IsVisible="{Binding IsAbility}" Spacing="6">
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding AbilityChoices}" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <Button Text="{Binding Label}"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.UseAbilityCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Button Text="Отмена" Command="{Binding CancelCommand}" />
+                </VerticalStackLayout>
+
+                <Label Text="{Binding MyInfo}" />
+                <FlexLayout BindableLayout.ItemsSource="{Binding MyCards}" Wrap="Wrap">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <Image Source="{Binding .}" WidthRequest="64" HeightRequest="64" Margin="2">
+                                <Image.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnCardImageTapped" />
+                                </Image.GestureRecognizers>
+                            </Image>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <!-- Выбор личного квеста -->
+        <Grid Grid.ColumnSpan="3" Grid.RowSpan="3" IsVisible="{Binding IsChoosingQuest}" BackgroundColor="#E0100B08">
+            <VerticalStackLayout VerticalOptions="Center" Spacing="12">
+                <Label Text="Выберите личный квест" Style="{StaticResource Title}" />
+                <FlexLayout BindableLayout.ItemsSource="{Binding QuestOffers}" Wrap="Wrap" JustifyContent="Center">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate>
+                            <VerticalStackLayout Margin="10" Spacing="6" WidthRequest="220">
+                                <Image Source="{Binding Image}" HeightRequest="220">
+                                    <Image.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnCardImageTapped" />
+                                    </Image.GestureRecognizers>
+                                </Image>
+                                <Button Text="{Binding Title}"
+                                        Command="{Binding Source={x:Reference Root}, Path=BindingContext.ChooseQuestCommand}"
+                                        CommandParameter="{Binding .}" />
+                            </VerticalStackLayout>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </FlexLayout>
+            </VerticalStackLayout>
+        </Grid>
+
+        <!-- Победа -->
+        <Grid Grid.ColumnSpan="3" Grid.RowSpan="3" IsVisible="{Binding ShowResults}" BackgroundColor="#E0100B08">
+            <Border x:Name="ResultsPanel" Style="{StaticResource Card}" VerticalOptions="Center"
+                    HorizontalOptions="Center" WidthRequest="380">
+                <VerticalStackLayout Spacing="8">
+                    <Image x:Name="Medal" Source="goodboy.png" HeightRequest="90" />
+                    <Label Text="{Binding WinnerText}" Style="{StaticResource Title}" />
+                    <VerticalStackLayout BindableLayout.ItemsSource="{Binding Results}" Spacing="4">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate>
+                                <VerticalStackLayout>
+                                    <Label Text="{Binding Title}" FontAttributes="Bold" />
+                                    <Label Text="{Binding Details}" FontSize="12" />
+                                </VerticalStackLayout>
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </VerticalStackLayout>
+                    <Button Text="В лобби" Command="{Binding CloseResultsCommand}" />
+                </VerticalStackLayout>
+            </Border>
+            <AbsoluteLayout x:Name="Confetti" InputTransparent="True" />
+        </Grid>
+        
+    </Grid>
+</ContentView>

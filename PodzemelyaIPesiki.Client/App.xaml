@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Application xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="PodzemelyaIPesiki.Client.App">
+    <Application.Resources>
+        <Color x:Key="Background">#1E1612</Color>
+        <Color x:Key="Panel">#2E221B</Color>
+        <Color x:Key="Gold">#E9B949</Color>
+        <Color x:Key="Parchment">#F3E6C4</Color>
+
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource Parchment}" />
+        </Style>
+        <Style x:Key="Title" TargetType="Label">
+            <Setter Property="TextColor" Value="{StaticResource Gold}" />
+            <Setter Property="FontSize" Value="24" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="HorizontalTextAlignment" Value="Center" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="{StaticResource Gold}" />
+            <Setter Property="TextColor" Value="{StaticResource Background}" />
+            <Setter Property="FontAttributes" Value="Bold" />
+            <Setter Property="CornerRadius" Value="10" />
+        </Style>
+        <Style TargetType="Entry">
+            <Setter Property="TextColor" Value="{StaticResource Parchment}" />
+            <Setter Property="BackgroundColor" Value="#43322A" />
+        </Style>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="{StaticResource Panel}" />
+            <Setter Property="Stroke" Value="#6B5138" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+            <Setter Property="Padding" Value="10" />
+        </Style>
+    </Application.Resources>
+</Application>
